@@ -1,0 +1,60 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="heaviest-resultant"></div>
+    <canvas id="myCanvas" width="1200" height="600" style="border:1px solid white;"></canvas>
+    <div class="control-panel">
+        <div class="control-button" id="add-box" onclick="addCircles()">ADD</div>
+        <div class="control-button" id="animation-play" onclick="togglePlay()">PLAY</div>
+        <div class="control-button" id="animation-reset" onclick="reset()">RESET</div>
+        <div class="control-button" id="animation-spawn" onclick="toggleAutoSpawn()">AUTOSPAWN</div>
+        <div class="control-button" id="animation-step" onclick="heaviest()">Heaviest</div>
+    </div>
+    
+    <script src="./testeCanvas.js"></script>
+</body>
+
+<style>
+    *{
+        box-sizing: border-box;
+    }
+    body {
+        background-color: black;
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        
+    }
+    #myCanvas {
+        margin: auto;
+        background-color: #888;
+    }
+    .control-panel {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        width: 800px;
+        padding: 20px;
+    }
+    .control-button {
+        background-color: rgb(180,180,180);
+        height: 50px;
+        width: 100px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+    }
+
+</style>
+</html>
