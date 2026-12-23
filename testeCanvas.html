@@ -3,58 +3,160 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-</head>
-<body>
-    <div class="heaviest-resultant"></div>
-    <canvas id="myCanvas" width="1200" height="600" style="border:1px solid white;"></canvas>
-    <div class="control-panel">
-        <div class="control-button" id="add-box" onclick="addCircles()">ADD</div>
-        <div class="control-button" id="animation-play" onclick="togglePlay()">PLAY</div>
-        <div class="control-button" id="animation-reset" onclick="reset()">RESET</div>
-        <div class="control-button" id="animation-spawn" onclick="toggleAutoSpawn()">AUTOSPAWN</div>
-        <div class="control-button" id="animation-step" onclick="heaviest()">Heaviest</div>
-    </div>
-    
-    <script src="./testeCanvas.js"></script>
-</body>
-
 <style>
     *{
         box-sizing: border-box;
     }
+    html, body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
     body {
         background-color: black;
-        margin: 0;
-        width: 100vw;
-        height: 100vh;
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+    }
+    .side-panel {
+        flex: 0 0 240px;
+        width: 240px;
+        height: 100%;
+        padding: 16px;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        
+        gap: 20px;
+        background-color: rgb(18,18,18);
+        overflow-y: auto;
+    }
+    .canvas-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        height: 100%;
     }
     #myCanvas {
-        margin: auto;
-        background-color: #888;
+        display: block;
+        width: 100%;
+        height: 100%;
+        background-color: #000;
+    }
+    .compute-indicator {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        min-width: 64px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: white;
+        pointer-events: none;
+    }
+    .compute-indicator.pending {
+        background-color: rgb(80,80,80);
+    }
+    .compute-indicator.gpu {
+        background-color: rgb(20, 140, 70);
+    }
+    .compute-indicator.cpu {
+        background-color: rgb(180, 110, 20);
     }
     .control-panel {
         display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        width: 800px;
-        padding: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
     }
     .control-button {
         background-color: rgb(180,180,180);
-        height: 50px;
-        width: 100px;
+        height: 44px;
+        width: 100%;
         text-align: center;
         display: flex;
         align-items: center;
         justify-content: center;
         border-radius: 10px;
+        cursor: pointer;
+        user-select: none;
     }
-
+    .slider-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        color: white;
+    }
+    .slider-control {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        font-family: sans-serif;
+        font-size: 14px;
+    }
+    .slider-control input[type="range"] {
+        width: 100%;
+    }
+    .slider-control span {
+        text-align: right;
+    }
 </style>
+</head>
+<body>
+    <aside class="side-panel">
+        <div class="control-panel">
+            <div class="control-button" id="add-box" onclick="addCircles()">ADD</div>
+            <div class="control-button" id="animation-play" onclick="togglePlay()">PLAY</div>
+            <div class="control-button" id="animation-reset" onclick="reset()">RESET</div>
+            <div class="control-button" id="animation-spawn" onclick="toggleAutoSpawn()">AUTOSPAWN</div>
+            <div class="control-button" id="animation-step" onclick="heaviest()">Heaviest</div>
+        </div>
+        <div class="slider-panel">
+            <label class="slider-control" for="gravity-slider">
+                Gravidade
+                <input id="gravity-slider" type="range" min="0" max="20" step="0.1" value="3">
+                <span id="gravity-value">3</span>
+            </label>
+            <label class="slider-control" for="speed-slider">
+                Velocidade spawn
+                <input id="speed-slider" type="range" min="0" max="120" step="1" value="28">
+                <span id="speed-value">28</span>
+            </label>
+            <label class="slider-control" for="spawn-rate-slider">
+                Taxa spawn
+                <input id="spawn-rate-slider" type="range" min="0" max="5000" step="1" value="60">
+                <span id="spawn-rate-value">60</span>
+            </label>
+            <label class="slider-control" for="critical-mass-slider">
+                Massa critica
+                <input id="critical-mass-slider" type="range" min="100000" max="10000000" step="50000" value="1000000">
+                <span id="critical-mass-value">1000000</span>
+            </label>
+            <label class="slider-control" for="explosion-limit-slider">
+                Limite explosão
+                <input id="explosion-limit-slider" type="range" min="1" max="100" step="1" value="100">
+                <span id="explosion-limit-value">100</span>
+            </label>
+            <label class="slider-control" for="explosion-speed-slider">
+                Vel. explosão
+                <input id="explosion-speed-slider" type="range" min="0" max="2000" step="10" value="500">
+                <span id="explosion-speed-value">500</span>
+            </label>
+        </div>
+    </aside>
+    <div class="canvas-wrap">
+        <canvas id="myCanvas" width="1200" height="600"></canvas>
+        <div class="compute-indicator pending" id="compute-indicator">...</div>
+    </div>
+    
+    <script src="./gpu.js?v=keepspeed"></script>
+    <script src="./testeCanvas.js?v=keepspeed"></script>
+</body>
 </html>
